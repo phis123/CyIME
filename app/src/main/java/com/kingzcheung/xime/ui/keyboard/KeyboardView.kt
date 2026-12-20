@@ -1278,6 +1278,7 @@ fun KeyboardView(
             val onClick: () -> Unit = when (item) {
                 is ToolbarButtonItem.Builtin -> when (item.button) {
                     ToolbarButton.EMOJI -> ({ viewModel.toggleOverlay(OverlayRoute.Emoji) })
+                    ToolbarButton.AI -> ({ viewModel.toggleOverlay(OverlayRoute.AiChat) })
                     ToolbarButton.CLIPBOARD -> ({
                         // 从「常用语」直接切到「剪贴板」时，定位到「全部」（#874）。
                         if (((page as? KeyboardPage.Overlay)?.route as? OverlayRoute.Clipboard)?.phrases == true) {
@@ -1395,6 +1396,7 @@ fun KeyboardView(
                 else item is ToolbarButtonItem.Builtin && when (item.button) {
                 ToolbarButton.EDIT -> (page as? KeyboardPage.Overlay)?.route == OverlayRoute.Edit
                 ToolbarButton.EMOJI -> (page as? KeyboardPage.Overlay)?.route == OverlayRoute.Emoji
+                ToolbarButton.AI -> (page as? KeyboardPage.Overlay)?.route == OverlayRoute.AiChat
                 ToolbarButton.CLIPBOARD -> ((page as? KeyboardPage.Overlay)?.route as? OverlayRoute.Clipboard)?.phrases == false
                 ToolbarButton.PHRASES -> ((page as? KeyboardPage.Overlay)?.route as? OverlayRoute.Clipboard)?.phrases == true
                 ToolbarButton.OCR -> (page as? KeyboardPage.Overlay)?.route == OverlayRoute.Ocr
@@ -3415,6 +3417,15 @@ fun KeyboardView(
                             enterKeyText = state.enterKeyText,
                         )
                     }
+                    is OverlayRoute.AiChat -> AiChatPanel(
+                        backgroundColor = keyboardBgColor,
+                        keyBgColor = keyBgColor,
+                        keyTextColor = keyTextColor,
+                        accentColor = accentColor,
+                        bottomPaddingDp = renderedBottomPaddingDp,
+                        onBack = { viewModel.closeOverlay() },
+                        modifier = panelMaterial.fillMaxWidth().fillMaxHeight(),
+                    )
                     is OverlayRoute.Emoji -> EmojiKeyboardLayout(
                         onOpenSearch = callbacks.onEmojiSearchOpen?.let { open -> { toolbarFeedback(); open() } },
                         onAddPersonalKaomoji = callbacks.onAddPersonalKaomoji,
