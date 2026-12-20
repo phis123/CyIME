@@ -327,8 +327,7 @@ private fun PopupScreen(
                     onClick = {
                         val clip = onReadClipboard()
                         if (!clip.isNullOrBlank()) {
-                            AiChatRepository.updateDraft(if (draft.isBlank()) clip else "$draft
-$clip")
+                            AiChatRepository.updateDraft(if (draft.isBlank()) clip else "$draft\n$clip")
                         }
                     },
                 )
