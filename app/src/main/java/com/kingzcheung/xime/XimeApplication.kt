@@ -53,6 +53,7 @@ class XimeApplication : Application(), ImageLoaderFactory {
         FileLogger.fileHeader = com.kingzcheung.xime.platform.AndroidPlatform.diagnosticHeader(
             "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
         )
+        com.kingzcheung.xime.ai.AiChatShortcutHelper.showPersistentNotification(this)
         // 语音、联想、文字识别进程也记崩溃：以前只有主进程登记，模型进程闪退时日志里什么都没有。
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->

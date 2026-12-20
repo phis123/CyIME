@@ -8,6 +8,7 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- 「用蓝牙耳机的麦克风」（#309）打开耳机通话声道要用；普通权限，安装时自动给。 -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
@@ -306,7 +307,7 @@
             </intent-filter>
         </activity-alias>
 
-        <activity android:name="com.kingzcheung.xime.CustomLayoutActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name="com.kingzcheung.xime.CustomLayoutActivity" android:exported="false" android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
         <!-- 录音转文字（「录音转文字」插件装着并启用才有入口，TranscribePlugin） -->
         <activity android:name="com.kingzcheung.xime.transcribe.TranscribeActivity"
             android:exported="false" android:launchMode="singleTask"
@@ -515,7 +516,7 @@
         <service
             android:name="com.kingzcheung.xime.ai.AiChatTileService"
             android:exported="true"
-            android:icon="@mipmap/cyime_launcher_facet"
+            android:icon="@drawable/ic_ai_chat_tile"
             android:label="AI 问答"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>

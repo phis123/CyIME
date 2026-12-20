@@ -69,6 +69,9 @@ object AiChatRepository {
     private val _draft = MutableStateFlow("")
     val draft: StateFlow<String> = _draft.asStateFlow()
 
+    private val _sessionNumber = MutableStateFlow(1)
+    val sessionNumber: StateFlow<Int> = _sessionNumber.asStateFlow()
+
     @Volatile
     private var currentJob: Job? = null
 
@@ -81,6 +84,19 @@ object AiChatRepository {
 
     fun clearDraft() {
         _draft.value = ""
+    }
+
+    /**
+     * 新建对话：中止当前请求并清空历史上下文（防止上下文过长），保留草稿方便直接发到新会话。
+     */
+    fun newConversation() {
+        currentCall?.cancel()
+        currentCall = null
+        currentJob?.cancel()
+        currentJob = null
+        _isThinking.value = false
+        _messages.value = emptyList()
+        _sessionNumber.update { it + 1 }
     }
 
     /**

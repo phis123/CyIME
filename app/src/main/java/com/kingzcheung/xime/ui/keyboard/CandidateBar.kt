@@ -226,6 +226,7 @@ data class CandidateBarCallbacks(
     /** 自动填充建议栏的「<」，见 [AutofillSuggestionBar]。 */
     val onDismissInlineSuggestions: (() -> Unit)? = null,
     val onOpenClipboard: (() -> Unit)? = null,
+    val onAskAi: ((String) -> Unit)? = null,
     val onClipboardImageSelect: ((com.kingzcheung.xime.clipboard.ClipboardImage) -> Unit)? = null,
     val onExpandClipboardImages: (() -> Unit)? = null,
     val onCancelInput: (() -> Unit)? = null,
@@ -1399,6 +1400,28 @@ private fun ClipboardPreviewBar(
                             tint = visuals.accentColor, modifier = Modifier.size(22.dp * LocalCandidateSizeFactor.current))
                     }
                 }
+            }
+        }
+        val askAiText = if (image == null) (candidates.getOrNull(splitAt) ?: candidates.firstOrNull()) else null
+        if (!askAiText.isNullOrBlank() && callbacks.onAskAi != null) {
+            Box(
+                modifier = Modifier
+                    .padding(end = 4.dp)
+                    .heightIn(min = 32.dp)
+                    .clip(CircleShape)
+                    .background(visuals.accentColor)
+                    .clickable { callbacks.onAskAi.invoke(askAiText) }
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                    .testTag("clipboard-ask-ai"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "问AI",
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                )
             }
         }
         if (callbacks.onHideKeyboard != null) {

@@ -1,7 +1,9 @@
 package com.kingzcheung.xime.ui.keyboard
 
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kingzcheung.xime.ai.AiChatMessage
 import com.kingzcheung.xime.ai.AiChatRepository
+import com.kingzcheung.xime.ai.AiChatShortcutHelper
 
 /**
  * 极简内置 AI 问答面板（MVP）。
@@ -58,6 +61,7 @@ fun AiChatPanel(
     val messages by AiChatRepository.messages.collectAsState()
     val isThinking by AiChatRepository.isThinking.collectAsState()
     val draft by AiChatRepository.draft.collectAsState()
+    val sessionNumber by AiChatRepository.sessionNumber.collectAsState()
     val listState = rememberLazyListState()
 
     val lastContentLen = messages.lastOrNull()?.content?.length ?: 0
@@ -79,7 +83,7 @@ fun AiChatPanel(
             ),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        // 顶部状态栏：标题 + 返回主键盘
+        // 顶部状态栏：标题 + 新对话 + 浮窗 + 返回主键盘
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -87,13 +91,13 @@ fun AiChatPanel(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "AI 问答",
+                    text = if (sessionNumber > 1) "AI 问答 #$sessionNumber" else "AI 问答",
                     color = keyTextColor,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
                 if (isThinking) {
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(6.dp))
                     Text(
                         text = "思考中...",
                         color = accentColor,
@@ -101,12 +105,29 @@ fun AiChatPanel(
                     )
                 }
             }
-            PanelActionChip(
-                text = "返回键盘",
-                backgroundColor = keyBgColor,
-                textColor = keyTextColor,
-                onClick = onBack,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                PanelActionChip(
+                    text = "新对话",
+                    backgroundColor = keyBgColor,
+                    textColor = keyTextColor,
+                    onClick = { AiChatRepository.newConversation() },
+                )
+                PanelActionChip(
+                    text = "浮窗",
+                    backgroundColor = keyBgColor,
+                    textColor = keyTextColor,
+                    onClick = { AiChatShortcutHelper.openPopup(context) },
+                )
+                PanelActionChip(
+                    text = "返回键盘",
+                    backgroundColor = keyBgColor,
+                    textColor = keyTextColor,
+                    onClick = onBack,
+                )
+            }
         }
 
         // 中部消息区：纯文本多轮对话列表
@@ -138,6 +159,7 @@ fun AiChatPanel(
                             keyTextColor = keyTextColor,
                             accentColor = accentColor,
                             bubbleBgColor = keyBgColor,
+                            onCopy = { copyTextToClipboard(context, it) },
                         )
                     }
                 }
@@ -213,6 +235,7 @@ private fun ChatMessageRow(
     keyTextColor: Color,
     accentColor: Color,
     bubbleBgColor: Color,
+    onCopy: (String) -> Unit,
 ) {
     val isUser = message.role == "user"
     val roleLabel = if (isUser) "我" else "AI"
@@ -232,12 +255,29 @@ private fun ChatMessageRow(
             )
             .padding(horizontal = 8.dp, vertical = 6.dp),
     ) {
-        Text(
-            text = roleLabel,
-            color = labelColor,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = roleLabel,
+                color = labelColor,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            if (message.content.isNotBlank()) {
+                Text(
+                    text = "复制",
+                    color = keyTextColor.copy(alpha = 0.55f),
+                    fontSize = 10.sp,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(4.dp))
+                        .clickable { onCopy(message.content) }
+                        .padding(horizontal = 4.dp, vertical = 1.dp),
+                )
+            }
+        }
         Text(
             text = message.content.ifEmpty { "..." },
             color = if (message.isError) Color(0xFFD32F2F) else keyTextColor,
@@ -281,5 +321,14 @@ private fun readClipboardText(context: Context): String? {
         clip.getItemAt(0).coerceToText(context)?.toString()
     } catch (_: Exception) {
         null
+    }
+}
+
+private fun copyTextToClipboard(context: Context, text: String) {
+    try {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+        cm.setPrimaryClip(ClipData.newPlainText("CyIME AI", text))
+        Toast.makeText(context, "已复制", Toast.LENGTH_SHORT).show()
+    } catch (_: Exception) {
     }
 }

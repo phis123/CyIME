@@ -2161,6 +2161,16 @@ fun KeyboardView(
                         callbacks.onDismissClipboardPreview?.invoke()
                         viewModel.showOverlay(OverlayRoute.Clipboard(0))
                     },
+                    onAskAi = { clipText ->
+                        toolbarFeedback()
+                        callbacks.onDismissClipboardPreview?.invoke()
+                        if (com.kingzcheung.xime.ai.AiChatRepository.isThinking.value) {
+                            com.kingzcheung.xime.ai.AiChatRepository.updateDraft(clipText)
+                        } else {
+                            com.kingzcheung.xime.ai.AiChatRepository.sendMessage(clipText)
+                        }
+                        viewModel.showOverlay(OverlayRoute.AiChat)
+                    },
                     onClipboardImageSelect = callbacks.onClipboardImageSelect,
                     onExpandClipboardImages = callbacks.onExpandClipboardImages,
                     onCandidateSelect = select@{ index ->
