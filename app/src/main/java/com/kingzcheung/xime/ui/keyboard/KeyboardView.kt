@@ -3422,7 +3422,7 @@ fun KeyboardView(
                         keyBgColor = keyBgColor,
                         keyTextColor = keyTextColor,
                         accentColor = accentColor,
-                        bottomPaddingDp = renderedBottomPaddingDp,
+                        bottomPaddingDp = renderedBottomPaddingDp.toFloat(),
                         onBack = { viewModel.closeOverlay() },
                         modifier = panelMaterial.fillMaxWidth().fillMaxHeight(),
                     )
