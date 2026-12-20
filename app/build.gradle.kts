@@ -142,6 +142,12 @@ android {
 
         // 构建信息
         buildConfigField("String", "GIT_HASH", "\"${getGitHash()}\"")
+        val aiBaseUrl = (System.getenv("CYIME_AI_BASE_URL")?.takeIf { it.isNotBlank() } ?: "http://YOUR_SERVER_HOST:8080").replace("\"", "\\\"")
+        val aiApiKey = (System.getenv("CYIME_AI_API_KEY")?.takeIf { it.isNotBlank() } ?: "YOUR_API_KEY").replace("\"", "\\\"")
+        val aiModel = (System.getenv("CYIME_AI_MODEL")?.takeIf { it.isNotBlank() } ?: "deepseek-chat").replace("\"", "\\\"")
+        buildConfigField("String", "AI_BASE_URL", "\"$aiBaseUrl\"")
+        buildConfigField("String", "AI_API_KEY", "\"$aiApiKey\"")
+        buildConfigField("String", "AI_MODEL", "\"$aiModel\"")
         buildConfigField("boolean", "BUNDLED_MODELS", (providers.gradleProperty("bundleModels").orNull == "true").toString())
         // The elder package (elder-pack-spec.md); other bundled-model builds such as the friend package keep normal behaviour.
         buildConfigField("boolean", "ELDER", (providers.gradleProperty("elderEdition").orNull == "true").toString())

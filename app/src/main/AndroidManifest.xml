@@ -502,6 +502,27 @@
             android:foregroundServiceType="microphone|dataSync"
             android:process=":asr" />
         
+        <activity
+            android:name="com.kingzcheung.xime.ai.AiChatPopupActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="AI 问答"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:windowSoftInputMode="adjustResize" />
+
+        <service
+            android:name="com.kingzcheung.xime.ai.AiChatTileService"
+            android:exported="true"
+            android:icon="@mipmap/cyime_launcher_facet"
+            android:label="AI 问答"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
     </application>
 
 </manifest>

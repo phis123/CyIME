@@ -93,6 +93,10 @@ jobs:
           retention-days: 7
           
       - name: Build Debug APKs
+        env:
+          CYIME_AI_BASE_URL: ${{ secrets.CYIME_AI_BASE_URL }}
+          CYIME_AI_API_KEY: ${{ secrets.CYIME_AI_API_KEY }}
+          CYIME_AI_MODEL: ${{ secrets.CYIME_AI_MODEL }}
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Build Plugin XIPKs

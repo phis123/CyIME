@@ -1,5 +1,7 @@
 package com.kingzcheung.xime.ai
 
+import com.kingzcheung.xime.BuildConfig
+
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -40,9 +42,9 @@ data class AiChatMessage(
  */
 object AiChatRepository {
     // ======== 配置项：修改此处即可接入自定义 OpenAI 兼容接口（如局域网 / Tailscale / DeepSeek API） ========
-    const val BASE_URL = "http://YOUR_SERVER_HOST:8080"
-    const val API_KEY = "YOUR_API_KEY"
-    const val MODEL = "deepseek-chat"
+    val BASE_URL: String = BuildConfig.AI_BASE_URL
+    val API_KEY: String = BuildConfig.AI_API_KEY
+    val MODEL: String = BuildConfig.AI_MODEL
     // ======================================================================================================
 
     private const val MAX_HISTORY_MESSAGES = 6
