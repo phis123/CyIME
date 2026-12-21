@@ -39,7 +39,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,6 +78,7 @@ class AiChatPopupActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AiChatRepository.init(this)
         // 若已有通知权限，自动刷新常驻通知入口
         AiChatShortcutHelper.showPersistentNotification(this)
 
@@ -148,6 +151,9 @@ private fun PopupScreen(
     val isThinking by AiChatRepository.isThinking.collectAsState()
     val draft by AiChatRepository.draft.collectAsState()
     val sessionNumber by AiChatRepository.sessionNumber.collectAsState()
+    val activeEndpoint by AiChatRepository.activeEndpointLabel.collectAsState()
+    var showEndpointBar by remember { mutableStateOf(false) }
+    var endpointInput by remember { mutableStateOf(AiChatRepository.getEffectiveBaseUrlsText()) }
     val listState = rememberLazyListState()
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -221,12 +227,60 @@ private fun PopupScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
+                    PopupChip("线路", if (showEndpointBar) accentColor else cardColor, if (showEndpointBar) Color.White else textColor) {
+                        if (!showEndpointBar) endpointInput = AiChatRepository.getEffectiveBaseUrlsText()
+                        showEndpointBar = !showEndpointBar
+                    }
                     PopupChip("新对话", cardColor, textColor) {
                         AiChatRepository.newConversation()
                     }
                     PopupChip("+通知栏", cardColor, textColor, onClick = onPinNotification)
                     PopupChip("+磁贴", cardColor, textColor, onClick = onAddTile)
                     PopupChip("关闭", cardColor, textColor, onClick = onClose)
+                }
+            }
+
+            if (showEndpointBar) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(cardColor)
+                        .padding(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = "当前线路：$activeEndpoint（支持逗号分隔多地址自动回退）",
+                        color = textColor.copy(alpha = 0.7f),
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                    )
+                    BasicTextField(
+                        value = endpointInput,
+                        onValueChange = { endpointInput = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(bgColor)
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                        textStyle = TextStyle(color = textColor, fontSize = 11.sp),
+                        cursorBrush = SolidColor(accentColor),
+                        maxLines = 2,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        PopupChip("保存线路", accentColor, Color.White) {
+                            AiChatRepository.setCustomBaseUrls(endpointInput)
+                            showEndpointBar = false
+                        }
+                        PopupChip("恢复默认", bgColor, textColor) {
+                            AiChatRepository.setCustomBaseUrls("")
+                            endpointInput = AiChatRepository.getEffectiveBaseUrlsText()
+                            showEndpointBar = false
+                        }
+                    }
                 }
             }
 

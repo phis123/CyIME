@@ -58,6 +58,7 @@ fun AiChatPanel(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    LaunchedEffect(Unit) { AiChatRepository.init(context) }
     val messages by AiChatRepository.messages.collectAsState()
     val isThinking by AiChatRepository.isThinking.collectAsState()
     val draft by AiChatRepository.draft.collectAsState()
